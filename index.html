@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KiranaOS — Dukaan Ka Digital Munshi</title>
+  <!-- Inline Store Emoji Favicon (GitHub Pages par 404 error khatam karne ke liye) -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏪</text></svg>">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased selection:bg-emerald-100 selection:text-emerald-900 pb-24 lg:pb-8">
+
+  <!-- Toast Paigham -->
+  <div id="toast-container" class="fixed top-16 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Header Bar (Minimal & Clean) -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <a href="#store" onclick="navigateTo('store')" class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center text-white shadow-xs shrink-0">
+          <i class="fa-solid fa-store text-base"></i>
+        </div>
+        <div>
+          <span class="font-extrabold text-base sm:text-lg tracking-tight text-slate-900">
+            Kirana<span class="text-emerald-600">OS</span>
+          </span>
+          <p class="text-[11px] text-slate-500 font-semibold leading-none">Al-Madina General Store</p>
+        </div>
+      </a>
+
+      <!-- Right Links & Reset -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <a href="#startup-plan" onclick="navigateTo('startup-plan')"
+          class="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-700 hover:text-emerald-700 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-50 transition">
+          <span>Startup Plan</span>
+          <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+        </a>
+
+        <button onclick="openResetConfirmModal()" title="Data Reset Karein"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 transition">
+          <i class="fa-solid fa-rotate-left"></i>
+          <span class="hidden sm:inline">Reset</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- MAIN STORE VIEW (#store)                                  -->
+  <!-- ========================================================= -->
+  <main id="store-view" class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 space-y-5">
+
+    <!-- 4 Summary KPI Cards -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+        <div class="flex items-center justify-between text-xs font-extrabold text-slate-500">
+          <span>Aaj Ki Bikri</span>
+          <i class="fa-solid fa-coins text-emerald-600"></i>
+        </div>
+        <p id="kpi-total-sales" class="text-xl sm:text-2xl font-extrabold font-mono text-slate-900 mt-1.5">Rs. 48,650</p>
+        <span id="kpi-bills-count" class="inline-block mt-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">42 Bills</span>
+      </div>
+
+      <div onclick="switchTab('khata')" class="cursor-pointer bg-white rounded-2xl border border-red-200 p-4 shadow-xs hover:border-red-500 transition">
+        <div class="flex items-center justify-between text-xs font-extrabold text-red-600">
+          <span>Market Mein Udhaar</span>
+          <i class="fa-solid fa-book-open"></i>
+        </div>
+        <p id="kpi-pending-khata" class="text-xl sm:text-2xl font-extrabold font-mono text-red-600 mt-1.5">Rs. 34,200</p>
+        <span id="kpi-khata-customers" class="inline-block mt-1 text-[11px] font-bold text-red-700 bg-red-50 px-2 py-0.5 rounded-md">5 Gahak →</span>
+      </div>
+
+      <div onclick="switchTab('racks')" class="cursor-pointer bg-white rounded-2xl border border-red-200 p-4 shadow-xs hover:border-red-500 transition">
+        <div class="flex items-center justify-between text-xs font-extrabold text-red-600">
+          <span>Kam Stock Alert</span>
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <p id="kpi-low-stock" class="text-xl sm:text-2xl font-extrabold font-mono text-red-600 mt-1.5">3 Items</p>
+        <span class="inline-block mt-1 text-[11px] font-bold text-red-700 bg-red-50 px-2 py-0.5 rounded-md">Rack Check →</span>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+        <div class="flex items-center justify-between text-xs font-extrabold text-slate-500">
+          <span>Aaj Ki Wasooli</span>
+          <i class="fa-solid fa-hand-holding-dollar text-emerald-600"></i>
+        </div>
+        <p id="kpi-today-recovery" class="text-xl sm:text-2xl font-extrabold font-mono text-emerald-700 mt-1.5">Rs. 12,400</p>
+        <span class="inline-block mt-1 text-[11px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">Cash + Online</span>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs (Left) + Three Compact Action Buttons (Right Side) -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-2 flex flex-wrap items-center justify-between gap-2 shadow-xs">
+      <!-- Left: Compact Section Tabs -->
+      <div class="flex items-center gap-1.5 overflow-x-auto">
+        <button id="tab-btn-racks" onclick="switchTab('racks')"
+          class="tab-btn py-2 px-3.5 rounded-xl text-xs font-extrabold bg-emerald-600 text-white flex items-center gap-1.5 whitespace-nowrap transition">
+          <i class="fa-solid fa-layer-group"></i>
+          <span>Racks Aur Stock</span>
+        </button>
+        <button id="tab-btn-khata" onclick="switchTab('khata')"
+          class="tab-btn py-2 px-3.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 flex items-center gap-1.5 whitespace-nowrap transition">
+          <i class="fa-solid fa-address-book"></i>
+          <span>Customer Khata</span>
+        </button>
+        <button id="tab-btn-sales" onclick="switchTab('sales')"
+          class="tab-btn py-2 px-3.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 flex items-center gap-1.5 whitespace-nowrap transition">
+          <i class="fa-solid fa-receipt"></i>
+          <span>Rozana Hisab</span>
+        </button>
+      </div>
+
+      <!-- Right Side: Three Compact Buttons -->
+      <div class="flex items-center gap-1.5 ml-auto">
+        <button onclick="simulateBarcodeScan(false)"
+          class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-barcode"></i>
+          <span>Scan</span>
+        </button>
+        <button onclick="openModal('add-product-modal')"
+          class="py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-plus"></i>
+          <span>Naya Samaan</span>
+        </button>
+        <button onclick="openPOSDrawer()"
+          class="py-2 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-xs transition">
+          <i class="fa-solid fa-cash-register"></i>
+          <span>Bill (POS)</span>
+          <span id="header-cart-badge" class="hidden px-1.5 py-0.2 rounded-full bg-red-600 text-white text-[10px] font-mono">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- TAB 1: RACKS AUR STOCK                                  -->
+    <!-- ======================================================= -->
+    <section id="section-racks" class="tab-section space-y-4 fade-in">
+      <!-- Compact Rack A1 Comparison Strip -->
+      <div class="bg-slate-900 text-white rounded-2xl p-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2 py-0.5 rounded bg-red-600 text-[10px] font-extrabold uppercase tracking-wider shrink-0">Rack A1</span>
+          <p id="rack-a1-comparison" class="text-xs sm:text-sm font-bold text-slate-200">
+            Surf Excel 1kg: <b class="text-red-400">3 baqi</b> • Brite 1kg: <b class="text-emerald-400">16 baqi</b>
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="quickRestockSurf()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">
+            +12 Surf Excel
+          </button>
+          <button onclick="reorderAllLowStock()" class="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold transition">
+            Kam Stock Order
+          </button>
+        </div>
+      </div>
+
+      <!-- Rack Filter Pills & Search -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div id="rack-filter-buttons" class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0"></div>
+        <div class="relative w-full sm:w-64">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          <input id="stock-search-input" oninput="renderRacks()" type="text" placeholder="Brand ya rack talash karein..."
+            class="w-full pl-8 pr-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold outline-none focus:border-emerald-500" />
+        </div>
+      </div>
+
+      <!-- Product Cards Grid -->
+      <div id="racks-product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- TAB 2: CUSTOMER KHATA                                   -->
+    <!-- ======================================================= -->
+    <section id="section-khata" class="tab-section hidden space-y-4 fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="relative w-full sm:w-72">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          <input id="khata-search-input" oninput="renderKhata()" type="text" placeholder="Gahak ka naam ya number..."
+            class="w-full pl-8 pr-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold outline-none focus:border-emerald-500" />
+        </div>
+        <button onclick="openModal('new-customer-modal')"
+          class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+          <i class="fa-solid fa-user-plus"></i>
+          <span>Naya Customer Khata</span>
+        </button>
+      </div>
+
+      <div id="khata-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- TAB 3: ROZANA HISAB                                     -->
+    <!-- ======================================================= -->
+    <section id="section-sales" class="tab-section hidden fade-in">
+      <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 font-extrabold uppercase text-[11px]">
+                <th class="py-3 px-4">Bill #</th>
+                <th class="py-3 px-4">Gahak</th>
+                <th class="py-3 px-4">Samaan</th>
+                <th class="py-3 px-4">Adaigi</th>
+                <th class="py-3 px-4 text-right">Raqam</th>
+              </tr>
+            </thead>
+            <tbody id="sales-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- SEPARATE STARTUP PLAN PAGE (#startup-plan)                -->
+  <!-- ========================================================= -->
+  <section id="startup-plan-view" class="hidden max-w-5xl mx-auto px-4 sm:px-6 pt-6 pb-12 space-y-6 fade-in">
+    <div class="flex items-center justify-between gap-3">
+      <a href="#store" onclick="navigateTo('store')"
+        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-extrabold text-slate-800 transition">
+        <i class="fa-solid fa-arrow-left"></i>
+        <span>Store Pe Wapas Jayein</span>
+      </a>
+      <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">Investor Pitch</span>
+    </div>
+
+    <div class="bg-slate-900 text-white rounded-3xl p-6 sm:p-10 space-y-3">
+      <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">KiranaOS Startup Plan</span>
+      <h1 class="text-2xl sm:text-4xl font-extrabold leading-tight">10 Lakh+ Kiryana Stores Ka Digital Munshi</h1>
+      <p class="text-sm text-slate-300 max-w-2xl">
+        Kaghazi registers khatam kar ke dukaan-daaron ko Roman Urdu mein rack stock, udhaar wasooli aur POS faraham karna.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white rounded-2xl border border-red-200 p-5 space-y-2">
+        <span class="text-xs font-extrabold text-red-600 uppercase">01 • Masla</span>
+        <h3 class="font-extrabold text-base text-slate-900">Kaghazi Khata Aur Blind Stock</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">Safhay phatne se udhaar doob jata hai aur rack par konsa brand khatam ho raha hai iska pata nahi chalta.</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-emerald-200 p-5 space-y-2">
+        <span class="text-xs font-extrabold text-emerald-600 uppercase">02 • Hal</span>
+        <h3 class="font-extrabold text-base text-slate-900">Roman Urdu Web App</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">Bina training ke mobile ya counter par rack stock, WhatsApp udhaar reminders, aur POS bill chalayein.</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-2">
+        <span class="text-xs font-extrabold text-slate-600 uppercase">03 • Kamai</span>
+        <h3 class="font-extrabold text-base text-slate-900">SaaS + B2B Orders</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">Mahana Pro subscription (Rs. 999/maah) aur wholesalers ko direct restock orders par commission.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- COUNTER POS DRAWER                                        -->
+  <!-- ========================================================= -->
+  <div id="pos-drawer" class="hidden fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs flex justify-end">
+    <div class="bg-slate-50 w-full max-w-4xl h-full flex flex-col lg:flex-row overflow-hidden shadow-2xl fade-in">
+      <!-- Left: Item Catalog -->
+      <div class="flex-1 p-4 sm:p-5 flex flex-col overflow-hidden border-b lg:border-b-0 lg:border-r border-slate-200">
+        <div class="flex items-center justify-between gap-2 pb-3">
+          <h2 class="font-extrabold text-base text-slate-900">Counter POS Bill</h2>
+          <div class="flex items-center gap-2">
+            <button onclick="simulateBarcodeScan(true)" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-extrabold">
+              <i class="fa-solid fa-barcode mr-1"></i>Scan
+            </button>
+            <button onclick="closePOSDrawer()" class="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-slate-900">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+        </div>
+
+        <input id="pos-search-input" oninput="renderPOS()" type="text" placeholder="Item talash karein..."
+          class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold outline-none focus:border-emerald-500 mb-3" />
+
+        <div id="pos-products-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 overflow-y-auto pr-1 flex-1"></div>
+      </div>
+
+      <!-- Right: Cart -->
+      <div class="w-full lg:w-96 bg-white p-4 sm:p-5 flex flex-col justify-between gap-3 max-h-[55vh] lg:max-h-full">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+          <span class="font-extrabold text-xs text-slate-700">Maujooda Bill</span>
+          <button onclick="clearPOSCart()" class="text-[11px] font-extrabold text-red-600 hover:underline">Saaf Karein</button>
+        </div>
+
+        <div id="pos-cart-list" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
+
+        <div class="border-t border-slate-200 pt-3 space-y-3">
+          <div class="grid grid-cols-3 gap-1.5">
+            <button id="pos-pay-cash" onclick="setPOSPayment('Naqad (Cash)')"
+              class="pos-pay-btn py-2 px-1.5 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-800 text-[11px] font-extrabold text-center">
+              Naqad (Cash)
+            </button>
+            <button id="pos-pay-wallet" onclick="setPOSPayment('JazzCash / EasyPaisa')"
+              class="pos-pay-btn py-2 px-1.5 rounded-xl border border-slate-200 bg-white text-slate-600 text-[11px] font-bold text-center">
+              JazzCash
+            </button>
+            <button id="pos-pay-khata" onclick="setPOSPayment('Khata Mein Likha')"
+              class="pos-pay-btn py-2 px-1.5 rounded-xl border border-slate-200 bg-white text-slate-600 text-[11px] font-bold text-center">
+              Khata Udhaar
+            </button>
+          </div>
+
+          <div id="pos-khata-box" class="hidden">
+            <select id="pos-customer-select" class="w-full px-3 py-2 rounded-xl border border-red-300 bg-red-50/50 text-xs font-bold text-slate-800 outline-none"></select>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-slate-500">Kul Raqam:</span>
+            <span id="pos-grand-total" class="text-xl font-extrabold font-mono text-slate-900">Rs. 0</span>
+          </div>
+
+          <button onclick="finalizePOSBill()"
+            class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md transition">
+            Bill Mukammal Karein
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav id="mobile-bottom-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 grid grid-cols-4 py-2 text-[11px] font-bold text-slate-500">
+    <button data-mnav="racks" onclick="switchTab('racks')" class="mnav-btn flex flex-col items-center gap-1 text-emerald-600 font-extrabold">
+      <i class="fa-solid fa-layer-group text-sm"></i>
+      <span>Racks</span>
+    </button>
+    <button data-mnav="khata" onclick="switchTab('khata')" class="mnav-btn flex flex-col items-center gap-1">
+      <i class="fa-solid fa-address-book text-sm"></i>
+      <span>Khata</span>
+    </button>
+    <button data-mnav="sales" onclick="switchTab('sales')" class="mnav-btn flex flex-col items-center gap-1">
+      <i class="fa-solid fa-receipt text-sm"></i>
+      <span>Hisab</span>
+    </button>
+    <button onclick="openPOSDrawer()" class="flex flex-col items-center gap-1 text-emerald-700 font-extrabold">
+      <i class="fa-solid fa-cash-register text-sm"></i>
+      <span>Bill POS</span>
+    </button>
+  </nav>
+
+  <!-- ========================================================= -->
+  <!-- MODALS                                                    -->
+  <!-- ========================================================= -->
+
+  <!-- Add Product Modal -->
+  <div id="add-product-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-extrabold text-base text-slate-900">Naya Samaan Daalein</h3>
+        <button onclick="closeModal('add-product-modal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-extrabold text-slate-600 mb-1">Brand / Item Ka Naam</label>
+          <input id="inp-prod-name" type="text" placeholder="Maslan: Ariel Surf 1kg" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-semibold outline-none focus:border-emerald-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-extrabold text-slate-600 mb-1">Rack</label>
+            <select id="inp-prod-rack" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold bg-white outline-none">
+              <option value="Rack A1 - Surf">Rack A1 - Surf</option>
+              <option value="Rack A2 - Chai/Doodh">Rack A2 - Chai/Doodh</option>
+              <option value="Rack B1 - Oil/Masalay">Rack B1 - Oil/Masalay</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-extrabold text-slate-600 mb-1">Qeemat (Rs.)</label>
+            <input id="inp-prod-price" type="number" placeholder="520" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-mono font-bold outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-extrabold text-slate-600 mb-1">Maujooda Stock</label>
+            <input id="inp-prod-stock" type="number" placeholder="15" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-mono font-bold outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block font-extrabold text-slate-600 mb-1">Kam Stock Alert</label>
+            <input id="inp-prod-min" type="number" value="5" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-mono font-bold outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('add-product-modal')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
+        <button onclick="saveNewProduct()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">Save Karein</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Khata Entry Modal -->
+  <div id="khata-entry-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl fade-in space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 id="khata-modal-heading" class="font-extrabold text-base text-slate-900">Wasooli Darj Karein</h3>
+          <p id="khata-modal-sub" class="text-[11px] font-bold text-slate-500 mt-0.5"></p>
+        </div>
+        <button onclick="closeModal('khata-entry-modal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-extrabold text-slate-600 mb-1">Raqam (Rs.)</label>
+          <input id="inp-khata-amount" type="number" placeholder="1500" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 font-mono text-base font-extrabold outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label class="block font-extrabold text-slate-600 mb-1">Tafseel (Optional)</label>
+          <input id="inp-khata-note" type="text" placeholder="Maslan: Cash adaigi" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-semibold outline-none focus:border-emerald-500" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button onclick="closeModal('khata-entry-modal')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
+        <button id="btn-save-khata-entry" onclick="saveKhataEntry()" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Customer Modal -->
+  <div id="new-customer-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-extrabold text-base text-slate-900">Naya Customer Khata</h3>
+        <button onclick="closeModal('new-customer-modal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-extrabold text-slate-600 mb-1">Gahak Ka Naam</label>
+          <input id="inp-cust-name" type="text" placeholder="Maslan: Haji Abdul Rehman" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-semibold outline-none focus:border-emerald-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-extrabold text-slate-600 mb-1">WhatsApp Number</label>
+            <input id="inp-cust-phone" type="text" placeholder="0300-1234567" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-mono font-bold outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block font-extrabold text-slate-600 mb-1">Shuruati Udhaar (Rs.)</label>
+            <input id="inp-cust-balance" type="number" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-mono font-bold outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-extrabold text-slate-600 mb-1">Pata / Gali</label>
+          <input id="inp-cust-address" type="text" placeholder="Maslan: Gali No. 4" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-semibold outline-none focus:border-emerald-500" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button onclick="closeModal('new-customer-modal')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
+        <button onclick="saveNewCustomer()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">Khata Kholein</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WhatsApp Reminder Modal -->
+  <div id="whatsapp-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="font-extrabold text-base text-slate-900">WhatsApp Reminder</h3>
+          <p id="wa-modal-to" class="text-[11px] font-mono text-slate-500"></p>
+        </div>
+        <button onclick="closeModal('whatsapp-modal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="wa-modal-text" class="bg-[#DCF8C6]/60 border border-emerald-200 p-4 rounded-2xl text-xs text-slate-800 leading-relaxed"></div>
+      <div class="flex gap-2">
+        <button onclick="copyWhatsAppText()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold">
+          <i class="fa-regular fa-copy mr-1"></i> Copy
+        </button>
+        <button onclick="sendWhatsAppAction()" class="flex-1 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-extrabold">
+          <i class="fa-brands fa-whatsapp mr-1"></i> WhatsApp Bhejein
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Receipt Modal -->
+  <div id="receipt-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl fade-in space-y-4">
+      <div class="text-center border-b border-dashed border-slate-300 pb-3">
+        <span class="inline-flex w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 items-center justify-center text-lg mb-1">
+          <i class="fa-solid fa-check"></i>
+        </span>
+        <h3 class="font-extrabold text-base text-slate-900">Bill Mukammal Ho Gaya!</h3>
+        <p class="text-[11px] text-slate-500">Al-Madina General Store</p>
+      </div>
+      <div id="receipt-content" class="bg-slate-50 p-3.5 rounded-xl text-xs space-y-1.5 text-slate-700"></div>
+      <div class="flex gap-2">
+        <button onclick="copyReceiptText()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold">
+          <i class="fa-regular fa-copy mr-1"></i> Raseed Copy
+        </button>
+        <button onclick="closeModal('receipt-modal')" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
+          Theek Hai
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal (Danger Red) -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl fade-in space-y-4 text-center border border-red-200">
+      <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto text-xl">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h3 class="font-extrabold text-lg text-slate-900">Data Reset Karein?</h3>
+      <p class="text-xs text-slate-500">Saari nayi entries saaf ho jayengi.</p>
+      <div class="flex gap-2 pt-1">
+        <button onclick="closeModal('reset-modal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">Cancel</button>
+        <button onclick="executeDataReset()" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-extrabold text-xs">Haan, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT LOGIC + LOCALSTORAGE + HASH ROUTING            -->
+  <!-- ========================================================= -->
+  <script>
+    const STORAGE_KEY = 'kirana_os_roman_urdu_v2';
+
+    const defaultData = {
+      activeTab: 'racks',
+      selectedRack: 'Sab Racks',
+      posPayment: 'Naqad (Cash)',
+      todaySales: 48650,
+      todayRecovery: 12400,
+      billsCount: 42,
+      products: [
+        { id: 1, name: 'Surf Excel Matic 1kg', brand: 'Surf Excel', rack: 'Rack A1 - Surf', price: 560, stock: 3, maxStock: 24, minAlert: 6, soldToday: 11 },
+        { id: 2, name: 'Brite Maximum Power 1kg', brand: 'Brite', rack: 'Rack A1 - Surf', price: 490, stock: 16, maxStock: 24, minAlert: 6, soldToday: 5 },
+        { id: 3, name: 'Bonus Tristar Active 1kg', brand: 'Bonus', rack: 'Rack A1 - Surf', price: 340, stock: 12, maxStock: 20, minAlert: 5, soldToday: 6 },
+        { id: 4, name: 'Tapal Danedar 950g', brand: 'Tapal', rack: 'Rack A2 - Chai/Doodh', price: 1480, stock: 9, maxStock: 18, minAlert: 5, soldToday: 7 },
+        { id: 5, name: 'Nestle Milkpak 1L', brand: 'Nestle', rack: 'Rack A2 - Chai/Doodh', price: 290, stock: 4, maxStock: 24, minAlert: 8, soldToday: 15 },
+        { id: 6, name: 'Dalda Cooking Oil 1L', brand: 'Dalda', rack: 'Rack B1 - Oil/Masalay', price: 545, stock: 3, maxStock: 25, minAlert: 7, soldToday: 12 },
+        { id: 7, name: 'National Biryani Masala', brand: 'National', rack: 'Rack B1 - Oil/Masalay', price: 130, stock: 26, maxStock: 40, minAlert: 10, soldToday: 14 },
+        { id: 8, name: 'Shan Korma Masala', brand: 'Shan', rack: 'Rack B1 - Oil/Masalay', price: 130, stock: 21, maxStock: 35, minAlert: 10, soldToday: 9 },
+        { id: 9, name: 'Lux Soap Velvet Glow', brand: 'Lux', rack: 'Rack A1 - Surf', price: 145, stock: 18, maxStock: 30, minAlert: 6, soldToday: 8 }
+      ],
+      customers: [
+        { id: 101, name: 'Tariq Mahmood', phone: '0300-8214590', address: 'Gali No. 2, Block 13-D', balance: 8450 },
+        { id: 102, name: 'Mrs. Farzana Siddiqui', phone: '0321-2490112', address: 'Al-Noor Apartments, Flat 302', balance: 6200 },
+        { id: 103, name: 'Kamran Ahmed', phone: '0333-3109844', address: 'Main Chowrangi Wali Gali', balance: 9800 },
+        { id: 104, name: 'Bilal Bhai (Tailor)', phone: '0312-9981204', address: 'Markaz Market, Dukaan 7', balance: 4350 },
+        { id: 105, name: 'Dr. Zubair Alam', phone: '0301-8294410', address: 'Bungalow 44, Gulshan', balance: 5400 }
+      ],
+      transactions: [
+        { id: 'BILL-1042', time: 'Aaj, 9:45 PM', customer: 'Chalta Phirta Gahak', items: 'Surf Excel 1kg (1), Tapal Danedar (1)', mode: 'JazzCash / EasyPaisa', amount: 2040 },
+        { id: 'BILL-1041', time: 'Aaj, 9:10 PM', customer: 'Tariq Mahmood', items: 'Dalda Cooking Oil 1L (2), Shan Korma (2)', mode: 'Khata Mein Likha', amount: 1350 },
+        { id: 'BILL-1040', time: 'Aaj, 8:30 PM', customer: 'Chalta Phirta Gahak', items: 'Brite Maximum Power 1kg (1), Lux Soap (2)', mode: 'Naqad (Cash)', amount: 780 },
+        { id: 'BILL-1039', time: 'Aaj, 7:55 PM', customer: 'Mrs. Farzana Siddiqui', items: 'Nestle Milkpak 1L (4), National Biryani (3)', mode: 'Khata Mein Likha', amount: 1550 }
+      ],
+      cart: [
+        { productId: 1, qty: 1 },
+        { productId: 4, qty: 1 }
+      ]
+    };
+
+    let state = loadState();
+    let activeKhataModal = { customerId: null, mode: 'wasooli' };
+    let activeWACustomer = null;
+    let lastReceiptPlainText = '';
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {
+        console.warn('LocalStorage read issue:', e);
+      }
+      return JSON.parse(JSON.stringify(defaultData));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('LocalStorage write issue:', e);
+      }
+    }
+
+    function formatRs(num) {
+      return 'Rs. ' + Number(num || 0).toLocaleString('en-PK');
+    }
+
+    // Toast Notification (Danger Red for warnings/alerts)
+    function showToast(msg, type = 'success') {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const style = type === 'warn'
+        ? 'bg-red-600 text-white border-red-700'
+        : 'bg-slate-900 text-white border-slate-700';
+      el.className = `${style} border px-4 py-2.5 rounded-xl shadow-xl text-xs font-extrabold flex items-center gap-2 fade-in pointer-events-auto`;
+      el.innerHTML = `<i class="fa-solid ${type === 'warn' ? 'fa-triangle-exclamation text-white' : 'fa-circle-check text-emerald-400'}"></i><span>${msg}</span>`;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s';
+        setTimeout(() => el.remove(), 250);
+      }, 2500);
+    }
+
+    // Separate Page Hash Router (#store vs #startup-plan)
+    function navigateTo(route) {
+      const isPitch = route === 'startup-plan' || window.location.hash === '#startup-plan';
+      document.getElementById('store-view').classList.toggle('hidden', isPitch);
+      document.getElementById('mobile-bottom-nav').classList.toggle('hidden', isPitch);
+      document.getElementById('startup-plan-view').classList.toggle('hidden', !isPitch);
+      window.scrollTo(0, 0);
+    }
+
+    window.addEventListener('hashchange', () => {
+      navigateTo(window.location.hash === '#startup-plan' ? 'startup-plan' : 'store');
+    });
+
+    // Tab Navigation
+    function switchTab(tab) {
+      state.activeTab = tab;
+      saveState();
+
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById(`section-${tab}`).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isCurrent = btn.id === `tab-btn-${tab}`;
+        btn.className = isCurrent
+          ? 'tab-btn py-2 px-3.5 rounded-xl text-xs font-extrabold bg-emerald-600 text-white flex items-center gap-1.5 whitespace-nowrap transition'
+          : 'tab-btn py-2 px-3.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 flex items-center gap-1.5 whitespace-nowrap transition';
+      });
+
+      document.querySelectorAll('.mnav-btn').forEach(btn => {
+        const isCurrent = btn.dataset.mnav === tab;
+        btn.classList.toggle('text-emerald-600', isCurrent);
+        btn.classList.toggle('font-extrabold', isCurrent);
+        btn.classList.toggle('text-slate-500', !isCurrent);
+      });
+
+      renderAll();
+    }
+
+    // Top Summary KPIs
+    function renderKPIs() {
+      const pendingKhata = state.customers.reduce((sum, c) => sum + Number(c.balance || 0), 0);
+      const lowStockCount = state.products.filter(p => p.stock <= p.minAlert).length;
+
+      document.getElementById('kpi-total-sales').textContent = formatRs(state.todaySales);
+      document.getElementById('kpi-bills-count').textContent = `${state.billsCount} Bills`;
+      document.getElementById('kpi-pending-khata').textContent = formatRs(pendingKhata);
+      document.getElementById('kpi-khata-customers').textContent = `${state.customers.length} Gahak →`;
+      document.getElementById('kpi-low-stock').textContent = `${lowStockCount} Items`;
+      document.getElementById('kpi-today-recovery').textContent = formatRs(state.todayRecovery);
+
+      const totalCartQty = state.cart.reduce((s, i) => s + i.qty, 0);
+      const badge = document.getElementById('header-cart-badge');
+      if (totalCartQty > 0) {
+        badge.textContent = totalCartQty;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    // Tab 1: Racks & Inventory (Danger Red for Low Stock)
+    function renderRacks() {
+      const rackNames = ['Sab Racks', 'Rack A1 - Surf', 'Rack A2 - Chai/Doodh', 'Rack B1 - Oil/Masalay'];
+      document.getElementById('rack-filter-buttons').innerHTML = rackNames.map(r => {
+        const active = state.selectedRack === r;
+        return `
+          <button onclick="state.selectedRack='${r}';saveState();renderRacks()"
+            class="px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition ${active ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'}">
+            ${r}
+          </button>
+        `;
+      }).join('');
+
+      const surf = state.products.find(p => p.id === 1);
+      const brite = state.products.find(p => p.id === 2);
+      if (surf && brite) {
+        document.getElementById('rack-a1-comparison').innerHTML =
+          `Surf Excel 1kg: <b class="${surf.stock <= surf.minAlert ? 'text-red-400' : 'text-emerald-400'}">${surf.stock} baqi</b> • Brite 1kg: <b class="text-emerald-400">${brite.stock} baqi</b>`;
+      }
+
+      const query = (document.getElementById('stock-search-input')?.value || '').toLowerCase();
+      const list = state.products.filter(p => {
+        const matchRack = state.selectedRack === 'Sab Racks' || p.rack === state.selectedRack;
+        const matchText = p.name.toLowerCase().includes(query) || p.brand.toLowerCase().includes(query) || p.rack.toLowerCase().includes(query);
+        return matchRack && matchText;
+      });
+
+      const grid = document.getElementById('racks-product-grid');
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white p-6 rounded-2xl border border-slate-200 text-center text-xs text-slate-500 font-bold">Koi samaan nahi mila.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(p => {
+        const isLow = p.stock <= p.minAlert;
+        const pct = Math.min(100, Math.round((p.stock / p.maxStock) * 100));
+        return `
+          <div class="bg-white rounded-2xl border ${isLow ? 'border-red-500 ring-1 ring-red-200' : 'border-slate-200'} p-4 shadow-xs flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-extrabold">${p.rack}</span>
+                  <h3 class="font-extrabold text-sm text-slate-900 mt-1">${p.name}</h3>
+                </div>
+                <span class="font-mono font-extrabold text-xs text-emerald-700 bg-emerald-50 px-2 py-1 rounded-lg">
+                  ${formatRs(p.price)}
+                </span>
+              </div>
+
+              <!-- Stock Bar (Danger Red when low) -->
+              <div class="mt-3">
+                <div class="flex items-center justify-between text-xs mb-1">
+                  <span class="font-extrabold ${isLow ? 'text-red-600' : 'text-slate-500'}">
+                    ${isLow ? '<i class="fa-solid fa-triangle-exclamation mr-1"></i>Kam Stock' : 'Stock'}
+                  </span>
+                  <span class="font-mono font-extrabold ${isLow ? 'text-red-600' : 'text-slate-900'}">${p.stock} Packet</span>
+                </div>
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div style="width:${pct}%" class="h-full rounded-full transition-all duration-300 ${isLow ? 'bg-red-600' : 'bg-emerald-500'}"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- -1 / +1 Controls -->
+            <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-slate-400">Bika: <b class="text-slate-700">${p.soldToday}</b></span>
+              <div class="flex items-center gap-1.5">
+                <button onclick="changeProductStock(${p.id}, -1)"
+                  class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-600 text-red-600 hover:text-white text-xs font-extrabold transition">
+                  -1 Bika
+                </button>
+                <button onclick="changeProductStock(${p.id}, 1)"
+                  class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white text-xs font-extrabold transition">
+                  +1 Aaya
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function changeProductStock(id, delta) {
+      const item = state.products.find(p => p.id === id);
+      if (!item) return;
+      if (delta < 0 && item.stock === 0) {
+        showToast(`${item.name} ka stock 0 hai!`, 'warn');
+        return;
+      }
+      item.stock = Math.max(0, item.stock + delta);
+      if (delta < 0) {
+        item.soldToday += 1;
+        state.todaySales += item.price;
+      }
+      saveState();
+      renderAll();
+      showToast(delta < 0 ? `${item.name} (-1 Bika)` : `${item.name} (+1 Aaya)`);
+    }
+
+    function quickRestockSurf() {
+      const surf = state.products.find(p => p.id === 1);
+      if (surf) {
+        surf.stock += 12;
+        saveState();
+        renderAll();
+        showToast('Surf Excel 1kg +12 packet shamil!');
+      }
+    }
+
+    function reorderAllLowStock() {
+      const lowItems = state.products.filter(p => p.stock <= p.minAlert);
+      if (lowItems.length === 0) {
+        showToast('Tamam racks mein maal poora hai!');
+        return;
+      }
+      lowItems.forEach(p => { p.stock += 12; });
+      saveState();
+      renderAll();
+      showToast(`${lowItems.length} kam stock items +12 mangwa liye gaye!`);
+    }
+
+    function saveNewProduct() {
+      const name = document.getElementById('inp-prod-name').value.trim();
+      const rack = document.getElementById('inp-prod-rack').value;
+      const price = Number(document.getElementById('inp-prod-price').value);
+      const stock = Number(document.getElementById('inp-prod-stock').value);
+      const minAlert = Number(document.getElementById('inp-prod-min').value) || 5;
+
+      if (!name || !price || !stock) {
+        showToast('Naam, qeemat aur stock likhein!', 'warn');
+        return;
+      }
+
+      state.products.unshift({
+        id: Date.now(),
+        name,
+        brand: name.split(' ')[0],
+        rack,
+        price,
+        stock,
+        maxStock: Math.max(stock, 20),
+        minAlert,
+        soldToday: 0
+      });
+
+      document.getElementById('inp-prod-name').value = '';
+      document.getElementById('inp-prod-price').value = '';
+      document.getElementById('inp-prod-stock').value = '';
+      closeModal('add-product-modal');
+      saveState();
+      renderAll();
+      showToast(`${name} shamil ho gaya!`);
+    }
+
+    // Tab 2: Customer Khata (Danger Red for Udhaar Due)
+    function renderKhata() {
+      const q = (document.getElementById('khata-search-input')?.value || '').toLowerCase();
+      const list = state.customers.filter(c =>
+        c.name.toLowerCase().includes(q) || c.address.toLowerCase().includes(q) || c.phone.includes(q)
+      );
+
+      const grid = document.getElementById('khata-cards-grid');
+      grid.innerHTML = list.map(c => {
+        const hasDue = c.balance > 0;
+        return `
+          <div class="bg-white rounded-2xl border ${hasDue ? 'border-red-200' : 'border-slate-200'} p-4 shadow-xs flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="font-extrabold text-sm sm:text-base text-slate-900">${c.name}</h3>
+                  <p class="text-[11px] font-mono text-slate-500 mt-0.5">${c.phone} • ${c.address}</p>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${hasDue ? 'bg-red-50 text-red-600 border border-red-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">
+                  ${hasDue ? 'Udhaar Baqi' : 'Saaf'}
+                </span>
+              </div>
+
+              <div class="mt-3 p-3 rounded-xl ${hasDue ? 'bg-red-50/70 border border-red-100' : 'bg-slate-50'} flex items-center justify-between">
+                <span class="text-xs font-extrabold ${hasDue ? 'text-red-700' : 'text-slate-500'}">Baqaya:</span>
+                <span class="text-lg font-extrabold font-mono ${hasDue ? 'text-red-600' : 'text-emerald-600'}">${formatRs(c.balance)}</span>
+              </div>
+            </div>
+
+            <div class="pt-2.5 border-t border-slate-100 space-y-2">
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="openKhataModal(${c.id}, 'udhaar')"
+                  class="py-1.5 px-2 rounded-xl bg-red-50 hover:bg-red-600 text-red-600 hover:text-white text-xs font-extrabold transition">
+                  + Udhaar
+                </button>
+                <button onclick="openKhataModal(${c.id}, 'wasooli')"
+                  class="py-1.5 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white text-xs font-extrabold transition">
+                  Wasooli
+                </button>
+              </div>
+              <button onclick="openWhatsAppReminder(${c.id})"
+                class="w-full py-1.5 px-3 rounded-xl bg-[#25D366]/15 hover:bg-[#25D366] text-[#075E54] hover:text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+                <i class="fa-brands fa-whatsapp"></i> WhatsApp Reminder
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openKhataModal(customerId, mode) {
+      const c = state.customers.find(x => x.id === customerId);
+      if (!c) return;
+      activeKhataModal = { customerId, mode };
+      const isWasooli = mode === 'wasooli';
+      document.getElementById('khata-modal-heading').textContent = isWasooli ? 'Wasooli Darj Karein' : 'Udhaar Likhein';
+      document.getElementById('khata-modal-sub').textContent = `${c.name} • Baqaya: ${formatRs(c.balance)}`;
+      document.getElementById('inp-khata-amount').value = '';
+      document.getElementById('inp-khata-note').value = '';
+      document.getElementById('btn-save-khata-entry').className =
+        `px-5 py-2 rounded-xl text-xs font-extrabold text-white ${isWasooli ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-red-600 hover:bg-red-700'}`;
+      openModal('khata-entry-modal');
+    }
+
+    function saveKhataEntry() {
+      const { customerId, mode } = activeKhataModal;
+      const c = state.customers.find(x => x.id === customerId);
+      const amt = Number(document.getElementById('inp-khata-amount').value);
+      const note = document.getElementById('inp-khata-note').value.trim();
+
+      if (!c || !amt || amt <= 0) {
+        showToast('Sahi raqam darj karein!', 'warn');
+        return;
+      }
+
+      if (mode === 'wasooli') {
+        c.balance = Math.max(0, c.balance - amt);
+        state.todayRecovery += amt;
+        state.transactions.unshift({
+          id: 'WS-' + Math.floor(1000 + Math.random() * 9000),
+          time: 'Abhi',
+          customer: c.name,
+          items: note || 'Khata Wasooli',
+          mode: 'Naqad (Cash)',
+          amount: amt
+        });
+        showToast(`${c.name} se ${formatRs(amt)} wasooli darj!`);
+      } else {
+        c.balance += amt;
+        showToast(`${c.name} ke khate mein ${formatRs(amt)} udhaar likha gaya`, 'warn');
+      }
+
+      closeModal('khata-entry-modal');
+      saveState();
+      renderAll();
+    }
+
+    function saveNewCustomer() {
+      const name = document.getElementById('inp-cust-name').value.trim();
+      const phone = document.getElementById('inp-cust-phone').value.trim() || '0300-0000000';
+      const address = document.getElementById('inp-cust-address').value.trim() || 'Mohalla';
+      const balance = Number(document.getElementById('inp-cust-balance').value) || 0;
+
+      if (!name) {
+        showToast('Gahak ka naam likhein!', 'warn');
+        return;
+      }
+
+      state.customers.unshift({ id: Date.now(), name, phone, address, balance });
+
+      document.getElementById('inp-cust-name').value = '';
+      document.getElementById('inp-cust-phone').value = '';
+      document.getElementById('inp-cust-address').value = '';
+      document.getElementById('inp-cust-balance').value = '0';
+      closeModal('new-customer-modal');
+      saveState();
+      renderAll();
+      showToast(`${name} ka khata ban gaya!`);
+    }
+
+    function openWhatsAppReminder(customerId) {
+      const c = state.customers.find(x => x.id === customerId);
+      if (!c) return;
+      activeWACustomer = c;
+      document.getElementById('wa-modal-to').textContent = `${c.name} (${c.phone})`;
+      document.getElementById('wa-modal-text').innerHTML = `
+        Assalam-o-Alaikum <b>${c.name}</b>,<br><br>
+        <b>Al-Madina General Store</b> par aap ka kul <b>${formatRs(c.balance)}</b> khata baqaya hai. Barah-e-karam sahulat ke mutabiq adaigi kar dein.<br><br>
+        Shukriya! 🙏
+      `;
+      openModal('whatsapp-modal');
+    }
+
+    function getPlainWAMessage() {
+      if (!activeWACustomer) return '';
+      return `Assalam-o-Alaikum ${activeWACustomer.name},\n\nAl-Madina General Store par aap ka kul ${formatRs(activeWACustomer.balance)} khata baqaya hai. Barah-e-karam sahulat ke mutabiq adaigi kar dein.\n\nShukriya!`;
+    }
+
+    function copyWhatsAppText() {
+      const text = getPlainWAMessage();
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('Paigham copy ho gaya!');
+    }
+
+    function sendWhatsAppAction() {
+      if (!activeWACustomer) return;
+      const cleanPhone = activeWACustomer.phone.replace(/[^0-9]/g, '').replace(/^0/, '92');
+      window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(getPlainWAMessage())}`, '_blank');
+      closeModal('whatsapp-modal');
+    }
+
+    // Tab 3: Rozana Hisab
+    function renderSales() {
+      const tbody = document.getElementById('sales-table-body');
+      tbody.innerHTML = state.transactions.map(tx => {
+        let pill = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        if (tx.mode.includes('Khata')) pill = 'bg-red-50 text-red-600 border-red-200';
+        if (tx.mode.includes('JazzCash')) pill = 'bg-teal-50 text-teal-700 border-teal-200';
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-4">
+              <span class="font-mono font-extrabold text-xs text-slate-900">${tx.id}</span>
+              <span class="block text-[10px] text-slate-400">${tx.time}</span>
+            </td>
+            <td class="py-3 px-4 font-bold text-slate-800">${tx.customer}</td>
+            <td class="py-3 px-4 text-slate-600">${tx.items}</td>
+            <td class="py-3 px-4">
+              <span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-extrabold border ${pill}">${tx.mode}</span>
+            </td>
+            <td class="py-3 px-4 text-right font-mono font-extrabold text-slate-900">${formatRs(tx.amount)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // POS Drawer Logic
+    function openPOSDrawer() {
+      document.getElementById('pos-drawer').classList.remove('hidden');
+      renderPOS();
+    }
+
+    function closePOSDrawer() {
+      document.getElementById('pos-drawer').classList.add('hidden');
+    }
+
+    function renderPOS() {
+      const q = (document.getElementById('pos-search-input')?.value || '').toLowerCase();
+      const filtered = state.products.filter(p =>
+        p.name.toLowerCase().includes(q) || p.rack.toLowerCase().includes(q)
+      );
+
+      document.getElementById('pos-products-grid').innerHTML = filtered.map(p => `
+        <button onclick="addToPOSCart(${p.id})" ${p.stock === 0 ? 'disabled' : ''}
+          class="text-left bg-white p-3 rounded-xl border ${p.stock <= p.minAlert ? 'border-red-200' : 'border-slate-200'} hover:border-emerald-500 transition flex flex-col justify-between gap-2 ${p.stock === 0 ? 'opacity-45 cursor-not-allowed' : 'active:scale-[0.98]'}">
+          <div>
+            <span class="text-[10px] font-extrabold ${p.stock <= p.minAlert ? 'text-red-600' : 'text-slate-400'}">${p.stock} baqi</span>
+            <p class="font-extrabold text-xs text-slate-900 mt-0.5 line-clamp-2">${p.name}</p>
+          </div>
+          <div class="flex items-center justify-between pt-1.5 border-t border-slate-100">
+            <span class="font-mono font-extrabold text-xs text-emerald-700">${formatRs(p.price)}</span>
+            <span class="w-5 h-5 rounded bg-emerald-50 text-emerald-700 flex items-center justify-center text-xs font-extrabold">+</span>
+          </div>
+        </button>
+      `).join('');
+
+      document.getElementById('pos-customer-select').innerHTML = state.customers.map(c =>
+        `<option value="${c.id}">${c.name} (Baqaya: ${formatRs(c.balance)})</option>`
+      ).join('');
+
+      renderPOSCart();
+    }
+
+    function addToPOSCart(productId) {
+      const prod = state.products.find(p => p.id === productId);
+      if (!prod || prod.stock <= 0) return;
+      const existing = state.cart.find(c => c.productId === productId);
+      if (existing) {
+        if (existing.qty >= prod.stock) {
+          showToast(`Sirf ${prod.stock} packet maujood hain!`, 'warn');
+          return;
+        }
+        existing.qty += 1;
+      } else {
+        state.cart.push({ productId, qty: 1 });
+      }
+      saveState();
+      renderKPIs();
+      renderPOSCart();
+    }
+
+    function changePOSCartQty(productId, delta) {
+      const idx = state.cart.findIndex(c => c.productId === productId);
+      if (idx === -1) return;
+      const prod = state.products.find(p => p.id === productId);
+      const next = state.cart[idx].qty + delta;
+      if (next <= 0) {
+        state.cart.splice(idx, 1);
+      } else if (prod && next <= prod.stock) {
+        state.cart[idx].qty = next;
+      }
+      saveState();
+      renderKPIs();
+      renderPOSCart();
+    }
+
+    function clearPOSCart() {
+      state.cart = [];
+      saveState();
+      renderKPIs();
+      renderPOSCart();
+    }
+
+    function renderPOSCart() {
+      const listEl = document.getElementById('pos-cart-list');
+      if (state.cart.length === 0) {
+        listEl.innerHTML = `<p class="text-center text-xs text-slate-400 py-10 font-semibold">Item chunein</p>`;
+        document.getElementById('pos-grand-total').textContent = 'Rs. 0';
+        return;
+      }
+
+      let total = 0;
+      listEl.innerHTML = state.cart.map(item => {
+        const prod = state.products.find(p => p.id === item.productId);
+        if (!prod) return '';
+        const sub = prod.price * item.qty;
+        total += sub;
+        return `
+          <div class="flex items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-xl">
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-extrabold text-slate-900 truncate">${prod.name}</p>
+              <p class="text-[11px] font-mono text-slate-500">${formatRs(prod.price)} × ${item.qty}</p>
+            </div>
+            <div class="flex items-center gap-1">
+              <button onclick="changePOSCartQty(${prod.id}, -1)" class="w-6 h-6 rounded bg-white border border-slate-200 text-xs font-extrabold">−</button>
+              <span class="w-5 text-center text-xs font-extrabold">${item.qty}</span>
+              <button onclick="changePOSCartQty(${prod.id}, 1)" class="w-6 h-6 rounded bg-white border border-slate-200 text-xs font-extrabold">+</button>
+            </div>
+            <span class="font-mono font-extrabold text-xs text-slate-900 w-16 text-right">${formatRs(sub)}</span>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('pos-grand-total').textContent = formatRs(total);
+    }
+
+    function setPOSPayment(mode) {
+      state.posPayment = mode;
+      document.querySelectorAll('.pos-pay-btn').forEach(b => {
+        b.className = 'pos-pay-btn py-2 px-1.5 rounded-xl border border-slate-200 bg-white text-slate-600 text-[11px] font-bold text-center';
+      });
+      const id = mode === 'Naqad (Cash)' ? 'pos-pay-cash' : mode === 'Khata Mein Likha' ? 'pos-pay-khata' : 'pos-pay-wallet';
+      const activeStyle = mode === 'Khata Mein Likha'
+        ? 'pos-pay-btn py-2 px-1.5 rounded-xl border-2 border-red-600 bg-red-50 text-red-700 text-[11px] font-extrabold text-center'
+        : 'pos-pay-btn py-2 px-1.5 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-800 text-[11px] font-extrabold text-center';
+      document.getElementById(id).className = activeStyle;
+
+      const box = document.getElementById('pos-khata-box');
+      if (mode === 'Khata Mein Likha') box.classList.remove('hidden');
+      else box.classList.add('hidden');
+    }
+
+    function finalizePOSBill() {
+      if (state.cart.length === 0) {
+        showToast('Bill mein samaan daalein!', 'warn');
+        return;
+      }
+
+      let total = 0;
+      const lines = [];
+      state.cart.forEach(item => {
+        const prod = state.products.find(p => p.id === item.productId);
+        if (prod) {
+          prod.stock = Math.max(0, prod.stock - item.qty);
+          prod.soldToday += item.qty;
+          const lineTotal = prod.price * item.qty;
+          total += lineTotal;
+          lines.push({ name: prod.name, qty: item.qty, lineTotal });
+        }
+      });
+
+      let custName = 'Chalta Phirta Gahak';
+      if (state.posPayment === 'Khata Mein Likha') {
+        const cid = Number(document.getElementById('pos-customer-select').value);
+        const cust = state.customers.find(c => c.id === cid);
+        if (cust) {
+          cust.balance += total;
+          custName = cust.name;
+        }
+      } else {
+        state.todayRecovery += total;
+      }
+
+      const billNo = 'BILL-' + (1043 + state.transactions.length);
+      state.todaySales += total;
+      state.billsCount += 1;
+
+      state.transactions.unshift({
+        id: billNo,
+        time: 'Abhi',
+        customer: custName,
+        items: lines.map(l => `${l.name} (${l.qty})`).join(', '),
+        mode: state.posPayment,
+        amount: total
+      });
+
+      state.cart = [];
+      saveState();
+      closePOSDrawer();
+      renderAll();
+
+      document.getElementById('receipt-content').innerHTML = `
+        <div class="flex justify-between font-bold"><span>Bill #:</span><span class="font-mono">${billNo}</span></div>
+        <div class="flex justify-between"><span>Gahak:</span><span class="font-bold">${custName}</span></div>
+        <div class="flex justify-between"><span>Adaigi:</span><span class="font-bold text-emerald-700">${state.posPayment}</span></div>
+        <div class="border-t border-slate-200 pt-2 mt-2 space-y-1">
+          ${lines.map(l => `<div class="flex justify-between"><span>${l.name} × ${l.qty}</span><span class="font-mono font-bold">${formatRs(l.lineTotal)}</span></div>`).join('')}
+        </div>
+        <div class="border-t border-slate-300 pt-2 mt-2 flex justify-between text-sm font-extrabold text-slate-900">
+          <span>Kul Raqam:</span>
+          <span class="font-mono text-emerald-700">${formatRs(total)}</span>
+        </div>
+      `;
+
+      lastReceiptPlainText = `Al-Madina General Store\n${billNo} | Gahak: ${custName}\n` +
+        lines.map(l => `- ${l.name} x${l.qty}: ${formatRs(l.lineTotal)}`).join('\n') +
+        `\nKul Raqam: ${formatRs(total)} (${state.posPayment})\nShukriya!`;
+
+      openModal('receipt-modal');
+    }
+
+    function copyReceiptText() {
+      const ta = document.createElement('textarea');
+      ta.value = lastReceiptPlainText;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('Raseed copy ho gayi!');
+    }
+
+    function simulateBarcodeScan(addToCartMode = false) {
+      const sampleProd = state.products[Math.floor(Math.random() * state.products.length)];
+      if (addToCartMode) {
+        addToPOSCart(sampleProd.id);
+        showToast(`Scan: ${sampleProd.name} bill mein shamil!`);
+      } else {
+        sampleProd.stock += 1;
+        saveState();
+        renderAll();
+        showToast(`Scan: ${sampleProd.name} (+1) ${sampleProd.rack}`);
+      }
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function openResetConfirmModal() { openModal('reset-modal'); }
+
+    function executeDataReset() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = JSON.parse(JSON.stringify(defaultData));
+      saveState();
+      closeModal('reset-modal');
+      switchTab('racks');
+      showToast('Data reset ho gaya!');
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderRacks();
+      renderKhata();
+      renderSales();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.location.hash === '#startup-plan') {
+        navigateTo('startup-plan');
+      } else {
+        navigateTo('store');
+      }
+      switchTab(state.activeTab || 'racks');
+    });
+  </script>
+</body>
+</html>
