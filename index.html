@@ -56,12 +56,6 @@
 
       <!-- Right Links & Reset -->
       <div class="flex items-center gap-2 sm:gap-3">
-        <a href="#startup-plan" onclick="navigateTo('startup-plan')"
-          class="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-700 hover:text-emerald-700 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-50 transition">
-          <span>Startup Plan</span>
-          <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-        </a>
-
         <button onclick="openResetConfirmModal()" title="Data Reset Karein"
           class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 transition">
           <i class="fa-solid fa-rotate-left"></i>
@@ -235,46 +229,6 @@
       </div>
     </section>
   </main>
-
-  <!-- ========================================================= -->
-  <!-- SEPARATE STARTUP PLAN PAGE (#startup-plan)                -->
-  <!-- ========================================================= -->
-  <section id="startup-plan-view" class="hidden max-w-5xl mx-auto px-4 sm:px-6 pt-6 pb-12 space-y-6 fade-in">
-    <div class="flex items-center justify-between gap-3">
-      <a href="#store" onclick="navigateTo('store')"
-        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-extrabold text-slate-800 transition">
-        <i class="fa-solid fa-arrow-left"></i>
-        <span>Store Pe Wapas Jayein</span>
-      </a>
-      <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">Investor Pitch</span>
-    </div>
-
-    <div class="bg-slate-900 text-white rounded-3xl p-6 sm:p-10 space-y-3">
-      <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">KiranaOS Startup Plan</span>
-      <h1 class="text-2xl sm:text-4xl font-extrabold leading-tight">10 Lakh+ Kiryana Stores Ka Digital Munshi</h1>
-      <p class="text-sm text-slate-300 max-w-2xl">
-        Kaghazi registers khatam kar ke dukaan-daaron ko Roman Urdu mein rack stock, udhaar wasooli aur POS faraham karna.
-      </p>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-      <div class="bg-white rounded-2xl border border-red-200 p-5 space-y-2">
-        <span class="text-xs font-extrabold text-red-600 uppercase">01 • Masla</span>
-        <h3 class="font-extrabold text-base text-slate-900">Kaghazi Khata Aur Blind Stock</h3>
-        <p class="text-xs text-slate-600 leading-relaxed">Safhay phatne se udhaar doob jata hai aur rack par konsa brand khatam ho raha hai iska pata nahi chalta.</p>
-      </div>
-      <div class="bg-white rounded-2xl border border-emerald-200 p-5 space-y-2">
-        <span class="text-xs font-extrabold text-emerald-600 uppercase">02 • Hal</span>
-        <h3 class="font-extrabold text-base text-slate-900">Roman Urdu Web App</h3>
-        <p class="text-xs text-slate-600 leading-relaxed">Bina training ke mobile ya counter par rack stock, WhatsApp udhaar reminders, aur POS bill chalayein.</p>
-      </div>
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-2">
-        <span class="text-xs font-extrabold text-slate-600 uppercase">03 • Kamai</span>
-        <h3 class="font-extrabold text-base text-slate-900">SaaS + B2B Orders</h3>
-        <p class="text-xs text-slate-600 leading-relaxed">Mahana Pro subscription (Rs. 999/maah) aur wholesalers ko direct restock orders par commission.</p>
-      </div>
-    </div>
-  </section>
 
   <!-- ========================================================= -->
   <!-- COUNTER POS DRAWER                                        -->
@@ -619,18 +573,14 @@
       }, 2500);
     }
 
-    // Separate Page Hash Router (#store vs #startup-plan)
-    function navigateTo(route) {
-      const isPitch = route === 'startup-plan' || window.location.hash === '#startup-plan';
-      document.getElementById('store-view').classList.toggle('hidden', isPitch);
-      document.getElementById('mobile-bottom-nav').classList.toggle('hidden', isPitch);
-      document.getElementById('startup-plan-view').classList.toggle('hidden', !isPitch);
+    // Single-page store navigation
+    function navigateTo() {
+      document.getElementById('store-view').classList.remove('hidden');
+      document.getElementById('mobile-bottom-nav').classList.remove('hidden');
       window.scrollTo(0, 0);
     }
 
-    window.addEventListener('hashchange', () => {
-      navigateTo(window.location.hash === '#startup-plan' ? 'startup-plan' : 'store');
-    });
+    window.addEventListener('hashchange', navigateTo);
 
     // Tab Navigation
     function switchTab(tab) {
@@ -1253,11 +1203,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      if (window.location.hash === '#startup-plan') {
-        navigateTo('startup-plan');
-      } else {
-        navigateTo('store');
-      }
+      navigateTo();
       switchTab(state.activeTab || 'racks');
     });
   </script>
